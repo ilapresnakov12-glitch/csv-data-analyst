@@ -1,0 +1,7 @@
+interface:
+  display_name: "CSV Data Analyst"
+  short_description: "Analyze CSV data with structured reports and charts"
+  default_prompt: "Use $csv-data-analyst to analyze this CSV and produce a structured, auditable analysis package."
+
+policy:
+  allow_implicit_invocation: true

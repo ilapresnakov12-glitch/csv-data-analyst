@@ -1,0 +1,20 @@
+# Python caches and local environments
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Operating system and editor files
+.DS_Store
+.vscode/
+
+# Generated analysis outputs
+output/
+outputs/
+analysis_output/
+test_output/
+*.log
+
+# Local data that should not be published
+data/private/
+data/raw/
