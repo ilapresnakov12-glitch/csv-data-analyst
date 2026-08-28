@@ -4,6 +4,8 @@
 
 ### 一套面向 WorkBuddy 的通用、多场景 CSV 数据分析 Skill
 
+**简体中文** · [English](README_EN.md)
+
 [![Release](https://img.shields.io/badge/release-v1.0.0-4F46E5?style=flat-square)](https://github.com/Errriclin/csv-data-analyst/releases)
 [![Python](https://img.shields.io/badge/Python-3.9%2B-3776AB?style=flat-square&logo=python&logoColor=white)](https://www.python.org/)
 [![WorkBuddy](https://img.shields.io/badge/WorkBuddy-Skill-00A8E8?style=flat-square)](https://github.com/Errriclin/csv-data-analyst)
@@ -200,6 +202,7 @@ csv-data-analyst/
 ├── examples/equipment_inspection_sample.csv
 ├── examples/showcase_financial_pl_data.csv
 ├── README.md
+├── README_EN.md
 └── LICENSE
 ```
 
