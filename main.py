@@ -400,7 +400,7 @@ agent = agents.Agent(
     ),
     tools=[load_csv, describe_columns, filter_rows, groupby_aggregate],
     builtins=agents.Builtins(
-        programmatic_tool_calling=False, subagents=False, skills=False
+        programmatic_tool_calling=True, subagents=False, skills=False
     ),
     connectors=[agents.connector("google_drive_mcp")],
 )
