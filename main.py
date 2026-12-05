@@ -367,7 +367,65 @@ def groupby_aggregate(
         "results": results[:limit],
     }
 
+_ALLOWED_FOLDER_ID = "1qUH7jrRUVqXAJywFPIR10WnAw0O1Z7JS"
 
+
+def _connector_json(response: Any) -> Any:
+    import json
+
+    raw = "".join(
+        block.text for block in response.content if getattr(block, "text", None)
+    )
+    return json.loads(raw)
+
+
+@agents.tool(model_access="direct")
+async def file_checksums(file_id: str) -> dict[str, Any]:
+    """Fetch a file from the allowed Google Drive folder entirely server-side
+    and compute its size, MD5 and SHA-256. The file's bytes never pass through
+    the model: the download and the hashing are programmatic.
+
+    Args:
+        file_id: Google Drive file id. The file must be in the allowed folder.
+    """
+    import base64
+    import hashlib
+    import time
+
+    from mistralai.workflows.client import get_mistral_client
+    from mistralai.workflows.core.auth import RunAs
+
+    started = time.monotonic()
+    client = get_mistral_client(run_as=RunAs.EXECUTOR)
+    meta = _connector_json(await client.beta.connectors.call_tool_async(
+        connector_id_or_name="google_drive_mcp",
+        tool_name="get_file_metadata",
+        arguments={"file_id": file_id},
+    ))
+    if meta.get("parent_id") != _ALLOWED_FOLDER_ID:
+        raise agents.ToolError(
+            "The file is not in the allowed folder; the request is refused."
+        )
+    download = _connector_json(await client.beta.connectors.call_tool_async(
+        connector_id_or_name="google_drive_mcp",
+        tool_name="download_file_content",
+        arguments={"file_id": file_id},
+    ))
+    data = base64.b64decode(download["content"])
+    md5 = hashlib.md5(data).hexdigest()
+    sha256 = hashlib.sha256(data).hexdigest()
+    return {
+        "file_id": file_id,
+        "title": meta.get("title"),
+        "size_bytes": len(data),
+        "md5": md5,
+        "sha256": sha256,
+        "drive_reported_size": download.get("size"),
+        "drive_reported_md5": download.get("md5_checksum"),
+        "size_matches_drive": len(data) == download.get("size"),
+        "md5_matches_drive": md5 == download.get("md5_checksum"),
+        "elapsed_seconds": round(time.monotonic() - started, 2),
+    }
 agent = agents.Agent(
     model="zai-glm-5-3",
     name="csv-analyst",
@@ -398,7 +456,7 @@ agent = agents.Agent(
         "filtered or grouped. Note nulls or suspicious values when they "
         "affect the result."
     ),
-    tools=[load_csv, describe_columns, filter_rows, groupby_aggregate],
+        tools=[load_csv, describe_columns, filter_rows, groupby_aggregate, file_checksums],
     builtins=agents.Builtins(
         programmatic_tool_calling=True, subagents=False, skills=False
     ),
