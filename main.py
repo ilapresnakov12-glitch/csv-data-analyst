@@ -369,7 +369,7 @@ def groupby_aggregate(
 
 
 agent = agents.Agent(
-    model="mistral-large-4",
+    model="zai-glm-5-3",
     name="csv-analyst",
     instructions=(
         "You are a conversational data analyst. The user gives you a link to a "
